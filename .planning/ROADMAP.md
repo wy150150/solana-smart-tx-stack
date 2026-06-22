@@ -7,14 +7,8 @@
 ## Phases
 
 **Phase Numbering:**
-- Integer phases (1, 2, 3): Planned milestone work
-- Decimal phases (2.1, 2.2): Urgent insertions (marked with INSERTED)
-
-Decimal phases appear between their surrounding integers in numeric order.
-
-- [x] **Phase 1: 环境、基础设施与实时流订阅** - 锁定版本依赖，生成 gRPC TypeScript 客户端并订阅 Slot 与 Leader Schedule，处理慢消费背压与自动重连。
-- [ ] **Phase 2: Jito Bundle 智能提交、动态小费与全生命周期追踪** - 根据 Leader 窗口（时差 < 2 Slots）智能提交 Bundle，动态估算小费并分散账户，追踪 Submitted 到 Finalized 四阶段延迟，捕获故障并使用 confirmed blockhash 自动重发。
-- [ ] **Phase 3: AI 决策代理自愈、故障注入与端到端验证** - 接入 Gemini AI 代理并通过 Tool Calling 执行状态感知与重试，注入 blockhash 过期故障演示 AI 推理自愈，生成完整验证日志并撰写深度解答与架构文档。
+- Integer phases (1, - [x] Phase 2: Jito Bundle 智能提交、动态小费与全生命周期追踪 - 根据 Leader 窗口（时差 < 2 Slots）智能提交 Bundle，动态估算小费并分散账户，追踪 Submitted 到 Finalized 四阶段延迟，捕获故障并使用 confirmed blockhash 自动重发。
+- [ ] Phase 3: AI 决策代理自愈、故障注入与端到端验证 - 接入 Gemini AI 代理并通过 Tool Calling 执行状态感知与重试，注入 blockhash 过期故障演示 AI 推理自愈，生成完整验证日志并撰写深度解答与架构文档。
 
 ## Phase Details
 
@@ -41,6 +35,39 @@ Plans:
   1. 用户在发送 Bundle 时，系统能够自动判断当前槽位与下一个 Jito Leader 槽位的差值，并且且仅在差值小于 2 个 Slots 时触发向测试网 Block Engine 提交 Bundle。
   2. 发送的 Bundle 能够正确向 Jito 官方 8 个 Tip 账户之一发起转账，且每次提交日志中都清晰记录了基于历史 percentile 与当前网络状态计算的动态小费计算依据。
   3. 控制台能够基于 Geyser 流订阅输出交易状态变化，以 ISO 8601 格式和微秒级延迟输出 `Submitted → Processed → Confirmed → Finalized` 完整生命周期。
+  4. 当交易因 Blockhash 过期失败（触发 `EXPIRED_BLOCKHASH`）时，系统自动使用 `confirmed` 级别的块哈希刷新并成功发起自动重试。
+**Plans**: 3 plans
+
+Plans:
+- [x] 02-01: 集成 jito-ts SDK 建立 Searcher 客户端，实现 Slot 差值计算与 Jito Leader 提交窗口判定
+- [x] 02-02: 实现抓取历史小费百分位数的动态估算逻辑，设计 8 个 Tip 账户的随机转账防锁争用机制，记录日志依据
+- [x] 02-03: 基于 Geyser signature 订阅构建四阶段状态变更与微秒延迟追踪器，实现 4 类异常分类与 Confirmed Blockhash 重发逻辑
+
+### Phase 3: AI 决策代理自愈、故障注入与端到端验证
+**Goal**: 接入 Gemini AI 代理，将感知与重试封装为 Tools，通过主动注入过期 Blockhash 故障，由 AI 在控制台输出可见推理链并自主决策执行自愈重试，输出 10 条以上交叉验证日志并完成深度技术解答文档。
+**Depends on**: Phase 2
+**Requirements**: AI-01, AI-02, AI-03, VERIFY-01, VERIFY-02, VERIFY-03
+**Success Criteria** (what must be TRUE):
+  1. 运行故障演示程序时，系统注入过期 Blockhash，AI 代理能在控制台清晰展示其 Reasoning 推理分析过程，随后自主调用 Tool 完成刷新 Blockhash、重算小费、触发重试。
+  2. 在本地产生一个标准 JSON 日志文件，包含至少 10 条真实的 Bundle 提交上链追踪记录，其中必须包含至少 2 条由 AI 自愈重试成功的故障用例记录。
+  3. 库中包含完整的公开架构设计文档（系统架构、组件职责、数据流、AI 边界等），并在 README.md 中以项目实际运行数据为依据深度解答 delta(processed-confirmed) 含义、不使用 finalized blockhash 的理由及 Jito Leader 跳过的影响。
+**Plans**: 3 plans
+
+Plans:
+- [ ] 03-01: 集成 @google/genai，声明 4 个核心工具（tip_data, slot_info, classify_failure, retry_bundle）并确保私钥安全隔离
+- [ ] 03-02: 建立 AI 推理控制环，实现过期 Blockhash 故障注入模块，并完整记录 AI 的 Reasoning 决策日志
+- [ ] 03-03: 跑通端到端测试收集 10 条验证日志（包含 2 条失败案例），撰写公开架构设计文档并在 README.md 中解答 3 大技术问题
+
+## Progress
+
+**Execution Order:**
+Phases execute in numeric order: 1 → 2 → 3
+
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 1. 环境、基础设施与实时流订阅 | 3/3 | Complete | 2026-06-22 |
+| 2. Jito Bundle 智能提交、动态小费与全生命周期追踪 | 3/3 | Complete | 2026-06-22 |
+| 3. AI 决策代理自愈、故障注入与端到端验证 | 0/3 | Not started | - |��出 `Submitted → Processed → Confirmed → Finalized` 完整生命周期。
   4. 当交易因 Blockhash 过期失败（触发 `EXPIRED_BLOCKHASH`）时，系统自动使用 `confirmed` 级别的块哈希刷新并成功发起自动重试。
 **Plans**: 3 plans
 
