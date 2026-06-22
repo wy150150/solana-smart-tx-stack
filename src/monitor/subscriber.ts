@@ -118,10 +118,15 @@ export async function startSlotSubscription(
       console.log(`[Monitor] Connecting to Yellowstone gRPC at ${grpcUrl}...`);
       const stream = client.subscribe(makeRequestGenerator(subscriptionRequest), { metadata });
 
-      // 重连成功，重置退避乘数
-      retries = 0;
+      let connected = false;
 
       for await (const response of stream) {
+        if (!connected) {
+          // ponytail: 真正连上并接收到第一帧数据时，才重置退避乘数，防前置重置漏洞
+          connected = true;
+          retries = 0;
+        }
+
         if (response.slot) {
           const slot = response.slot.slot;
           
