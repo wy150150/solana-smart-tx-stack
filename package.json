@@ -7,7 +7,8 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "proto:download": "bash scripts/download-protos.sh",
     "proto:generate": "grpc_tools_node_protoc --plugin=protoc-gen-ts_proto=./node_modules/.bin/protoc-gen-ts_proto --ts_proto_out=./src/proto --ts_proto_opt=outputServices=nice-grpc,outputServices=generic-definitions,useExactTypes=false --proto_path=./proto ./proto/geyser.proto ./proto/solana-storage.proto",
-    "proto:build": "npm run proto:download && npm run proto:generate"
+    "proto:build": "npm run proto:download && npm run proto:generate",
+    "demo:fault": "ts-node src/demo.ts"
   },
   "keywords": [],
   "author": "",
