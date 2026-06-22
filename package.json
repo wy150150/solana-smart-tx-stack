@@ -4,23 +4,30 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "proto:download": "bash scripts/download-protos.sh",
+    "proto:generate": "grpc_tools_node_protoc --plugin=protoc-gen-ts_proto=./node_modules/.bin/protoc-gen-ts_proto --ts_proto_out=./src/proto --ts_proto_opt=outputServices=nice-grpc,outputServices=generic-definitions,useExactTypes=false --proto_path=./proto ./proto/geyser.proto ./proto/solana-storage.proto",
+    "proto:build": "npm run proto:download && npm run proto:generate"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
-    "@grpc/grpc-js": "^1.14.4",
-    "@solana/web3.js": "^1.98.4",
-    "dotenv": "^17.4.2",
-    "jito-ts": "^4.2.1",
-    "nice-grpc": "^2.1.16",
-    "protobufjs": "^8.6.4"
+    "@google/genai": "2.9.0",
+    "@grpc/grpc-js": "1.14.4",
+    "@solana/web3.js": "1.98.4",
+    "bs58": "6.0.0",
+    "dotenv": "17.4.2",
+    "jito-ts": "4.2.1",
+    "nice-grpc": "2.1.16",
+    "protobufjs": "8.6.4"
   },
   "devDependencies": {
-    "@types/node": "^26.0.0",
-    "ts-node": "^10.9.2",
-    "typescript": "^6.0.3"
+    "@types/node": "26.0.0",
+    "grpc-tools": "1.12.4",
+    "ts-node": "10.9.2",
+    "ts-proto": "2.2.0",
+    "typescript": "6.0.3"
   }
 }
