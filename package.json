@@ -1,0 +1,26 @@
+{
+  "name": "solana-smart-tx-stack",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@grpc/grpc-js": "^1.14.4",
+    "@solana/web3.js": "^1.98.4",
+    "dotenv": "^17.4.2",
+    "jito-ts": "^4.2.1",
+    "nice-grpc": "^2.1.16",
+    "protobufjs": "^8.6.4"
+  },
+  "devDependencies": {
+    "@types/node": "^26.0.0",
+    "ts-node": "^10.9.2",
+    "typescript": "^6.0.3"
+  }
+}
