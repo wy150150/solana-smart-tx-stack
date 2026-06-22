@@ -12,7 +12,7 @@
 
 Decimal phases appear between their surrounding integers in numeric order.
 
-- [ ] **Phase 1: 环境、基础设施与实时流订阅** - 锁定版本依赖，生成 gRPC TypeScript 客户端并订阅 Slot 与 Leader Schedule，处理慢消费背压与自动重连。
+- [x] **Phase 1: 环境、基础设施与实时流订阅** - 锁定版本依赖，生成 gRPC TypeScript 客户端并订阅 Slot 与 Leader Schedule，处理慢消费背压与自动重连。
 - [ ] **Phase 2: Jito Bundle 智能提交、动态小费与全生命周期追踪** - 根据 Leader 窗口（时差 < 2 Slots）智能提交 Bundle，动态估算小费并分散账户，追踪 Submitted 到 Finalized 四阶段延迟，捕获故障并使用 confirmed blockhash 自动重发。
 - [ ] **Phase 3: AI 决策代理自愈、故障注入与端到端验证** - 接入 Gemini AI 代理并通过 Tool Calling 执行状态感知与重试，注入 blockhash 过期故障演示 AI 推理自愈，生成完整验证日志并撰写深度解答与架构文档。
 
@@ -29,9 +29,9 @@ Decimal phases appear between their surrounding integers in numeric order.
 **Plans**: 3 plans
 
 Plans:
-- [ ] 01-01: 配置工程环境与锁定版本依赖，拉取并编译 yellowstone-grpc Proto 生成 TypeScript 类型
-- [ ] 01-02: 基于 nice-grpc 构建实时 Slot 与 Leader Schedule 流订阅，并实现指数退避自动重连机制
-- [ ] 01-03: 实现基于事件缓冲队列的慢消费背压处理，保证监听流不被阻塞，并规范控制台极简输出
+- [x] 01-01: 配置工程环境与锁定版本依赖，拉取并编译 yellowstone-grpc Proto 生成 TypeScript 类型
+- [x] 01-02: 基于 nice-grpc 构建实时 Slot 与 Leader Schedule 流订阅，并实现指数退避自动重连机制
+- [x] 01-03: 实现基于事件缓冲队列的慢消费背压处理，保证监听流不被阻塞，并规范控制台极简输出
 
 ### Phase 2: Jito Bundle 智能提交、动态小费与全生命周期追踪
 **Goal**: 实现基于 Leader 槽位差距的智能 Bundle 发送，支持动态小费计算与多账户负载均衡，并通过 Geyser Signature 流订阅追踪交易的四阶段延迟、分类故障及执行 Confirmed 级别块哈希重试。
@@ -71,6 +71,6 @@ Phases execute in numeric order: 1 → 2 → 3
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. 环境、基础设施与实时流订阅 | 0/3 | Not started | - |
+| 1. 环境、基础设施与实时流订阅 | 3/3 | Complete | 2026-06-22 |
 | 2. Jito Bundle 智能提交、动态小费与全生命周期追踪 | 0/3 | Not started | - |
 | 3. AI 决策代理自愈、故障注入与端到端验证 | 0/3 | Not started | - |
