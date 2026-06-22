@@ -90,15 +90,15 @@
 | SUBMIT-02 | Phase 2 | Pending |
 | SUBMIT-03 | Phase 2 | Pending |
 | SUBMIT-04 | Phase 2 | Pending |
-| TRACK-01 | Phase 3 | Pending |
-| TRACK-02 | Phase 3 | Pending |
-| TRACK-03 | Phase 3 | Pending |
-| AI-01 | Phase 4 | Pending |
-| AI-02 | Phase 4 | Pending |
-| AI-03 | Phase 4 | Pending |
-| VERIFY-01 | Phase 5 | Pending |
-| VERIFY-02 | Phase 5 | Pending |
-| VERIFY-03 | Phase 5 | Pending |
+| TRACK-01 | Phase 2 | Pending |
+| TRACK-02 | Phase 2 | Pending |
+| TRACK-03 | Phase 2 | Pending |
+| AI-01 | Phase 3 | Pending |
+| AI-02 | Phase 3 | Pending |
+| AI-03 | Phase 3 | Pending |
+| VERIFY-01 | Phase 3 | Pending |
+| VERIFY-02 | Phase 3 | Pending |
+| VERIFY-03 | Phase 3 | Pending |
 
 **Coverage:**
 - v1 requirements: 19 total
