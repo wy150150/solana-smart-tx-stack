@@ -1,81 +1,211 @@
-# Solana Smart Transaction Stack - System Architecture Design
+# Solana Smart Transaction Stack — Architecture Design Document
 
-This document details the technical architecture, component responsibilities, transaction lifecycle data flow, AI decision agent boundaries, and the physical isolation design for private key leakage prevention in the **Solana Smart Transaction Stack**.
+> **Submission for**: Superteam Nigeria — Advanced Infrastructure Challenge: Build a Smart Transaction Stack
+> **Date**: 2026-06-23
+
+This document details the **system topology**, **transaction lifecycle data flow**, **AI Agent decision boundaries**, and **private key isolation design** of the Solana Smart Transaction Stack.
 
 ---
 
-## 1. Core Components and Responsibilities
+## 1. System Topology Diagram
 
-The system consists of four decoupled modules. Their core responsibilities are defined below:
+The diagram below maps every component in the stack, color-coded by origin:
+- 🟦 **Blue** — Original core services (this project)
+- 🟩 **Green** — Third-party infrastructure (Helius, Jito, Solana)
+- 🟨 **Yellow** — AI Decision Layer (Gemini API)
+
+```mermaid
+graph TB
+    subgraph USER ["👤 User / Client"]
+        U[Application Code]
+    end
+
+    subgraph ORIGINAL ["🟦 Smart Transaction Stack — Original Core Services"]
+        direction TB
+        NM["Network Monitor\n(src/monitor/geyserClient.ts)\n• nice-grpc Yellowstone subscription\n• Bounded LIFO slot queue (cap=1000)\n• Exponential backoff reconnection"]
+        LT["Leader Tracker\n(src/monitor/leaderTracker.ts)\n• Jito leader schedule cache\n• O(1) slot-window evaluation\n• Slot gap threshold: < 2 slots"]
+        BC["Jito Bundle Client\n(src/jito/bundleClient.ts)\n• Dynamic tip calculation\n• 8-account load balancing\n• Bundle assembly & submission"]
+        TK["Transaction Tracker\n(src/monitor/tracker.ts)\n• Geyser sig subscription\n• 4-stage latency measurement\n• Exception classification"]
+        AI["AI Self-Healing Agent\n(src/ai/agent.ts)\n• Gemini 2.5 Flash\n• 4 Tool definitions\n• Autonomous retry decisions"]
+        LOG["Audit Logger\n(logs/bundle-lifecycle.json)\n• PRD-compliant schema\n• Immutable append-only\n• Full AI reasoning trace"]
+    end
+
+    subgraph INFRA ["🟩 External Infrastructure (Existing)"]
+        HEL["Helius gRPC\n(Yellowstone / Geyser)\nDevnet endpoint"]
+        JITO["Jito Block Engine\n(Testnet)\nBundle submission"]
+        SOL["Solana Devnet\n(RPC + On-chain)"]
+    end
+
+    subgraph AICLOUD ["🟨 AI Decision Layer"]
+        GEM["Google Gemini API\n(gemini-2.5-flash)\nFunction Calling / Tool Use"]
+    end
+
+    U -->|"Build & sign transaction"| BC
+    NM -->|"Real-time slot stream"| LT
+    LT -->|"Slot window OPEN signal"| BC
+    BC -->|"Submit bundle"| JITO
+    BC -->|"Watch signature"| TK
+    TK -->|"Confirm status"| SOL
+    TK -->|"On-chain error captured"| AI
+    AI <-->|"Tool calls (stateless, desensitized)"| GEM
+    AI -->|"retry_bundle command"| BC
+    BC --> LOG
+    AI --> LOG
+    HEL -->|"gRPC stream"| NM
+    JITO -->|"Bundle ID / status"| TK
+    SOL -->|"blockhash / account state"| BC
+```
+
+---
+
+## 2. Transaction Lifecycle Sequence Diagram
+
+This diagram traces the complete data flow from **user intent** → **AI routing** → **MEV-protected bundle submission** → **on-chain finalization**, hitting every evaluation dimension in the bounty spec.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant U as 👤 User
+    participant NM as Network Monitor<br/>(Geyser gRPC)
+    participant LT as Leader Tracker
+    participant BC as Jito Bundle Client
+    participant AI as AI Self-Healing Agent
+    participant GEM as Gemini 2.5 API
+    participant JITO as Jito Block Engine<br/>(MEV Protection)
+    participant SOL as Solana Devnet
+
+    U->>BC: Build transaction (instruction + keypair)
+    BC->>SOL: getLatestBlockhash("confirmed")
+    SOL-->>BC: {blockhash, lastValidSlot}
+
+    loop Slot window evaluation (O(1))
+        NM->>LT: Slot update (real-time Geyser stream)
+        LT-->>BC: Next Jito leader slot gap < 2 → OPEN
+    end
+
+    BC->>JITO: Query tip percentiles (p50/p75/p95)
+    JITO-->>BC: {p50: 1000, p75: 5000, p95: 10000} lamports
+    BC->>BC: Select tip account (1 of 8, load-balanced)
+    BC->>BC: Append tip transfer instruction to bundle
+    BC->>JITO: sendBundle(signedBundle) ← MEV-protected submission
+    JITO-->>BC: bundleId
+
+    note over BC,SOL: Stage 1 — Submitted (T₀)
+    BC->>NM: Subscribe to signature via Geyser
+    NM-->>BC: Processed notification (T₁, delta = T₁-T₀)
+    NM-->>BC: Confirmed notification (T₂, delta = T₂-T₀)
+    NM-->>BC: Finalized notification (T₃, delta = T₃-T₀)
+
+    alt ✅ Happy Path: Transaction lands
+        BC->>BC: Write SUCCESS log (all 4 timestamps)
+    else ❌ Failure: EXPIRED_BLOCKHASH / FEE_TOO_LOW / BUNDLE_FAILURE
+        BC->>AI: Hand off error context (errorCode, slot, bundleId)
+
+        note over AI,GEM: AI Self-Healing Loop begins
+        AI->>GEM: Tool call: classify_failure(errorCode, rawError)
+        GEM-->>AI: {failureClass: "EXPIRED_BLOCKHASH", confidence: 0.97}
+        AI->>GEM: Tool call: get_slot_info()
+        GEM-->>AI: {currentSlot, nextJitoLeaderSlot, gap}
+        AI->>GEM: Tool call: get_tip_data()
+        GEM-->>AI: {recommended_tip_lamports: 7500}
+        AI->>GEM: Tool call: retry_bundle(originalBundleId, 7500)
+        GEM-->>AI: Reasoning: "Blockhash expired, fetch fresh blockhash and retry with +50% tip"
+
+        note over AI,BC: Private key NEVER leaves Node.js process
+        AI->>BC: retry_bundle command (logical, desensitized)
+        BC->>SOL: getLatestBlockhash("confirmed") ← fresh blockhash
+        SOL-->>BC: {newBlockhash, lastValidSlot}
+        BC->>BC: Re-sign transaction locally (keypair stays in memory)
+        BC->>JITO: sendBundle(newSignedBundle)
+        JITO-->>BC: newBundleId
+
+        BC->>BC: Write HEALED log (AI reasoning + new bundleId)
+    end
+```
+
+---
+
+## 3. Component Responsibilities
+
+| Component | File | Role |
+|---|---|---|
+| **Network Monitor** | `src/monitor/geyserClient.ts` | Yellowstone gRPC stream, LIFO slot queue, auto-reconnect |
+| **Leader Tracker** | `src/monitor/leaderTracker.ts` | Jito leader schedule, O(1) slot-gap check |
+| **Jito Bundle Client** | `src/jito/bundleClient.ts` | Dynamic tip, 8-account LB, bundle assembly & submit |
+| **Transaction Tracker** | `src/monitor/tracker.ts` | 4-stage latency measurement, exception classification |
+| **AI Self-Healing Agent** | `src/ai/agent.ts` | Gemini 2.5 + 4 Tools, autonomous retry decisions |
+| **Audit Logger** | `logs/bundle-lifecycle.json` | PRD-compliant append-only lifecycle log |
+
+---
+
+## 4. Key Design Decisions
+
+### 4.1 Why `nice-grpc` + raw proto over `@triton-one/yellowstone-grpc`?
+
+Triton's official SDK v5+ embeds a **Rust NAPI native module**, which breaks in Docker containers, cross-architecture Mac builds (Intel vs Apple Silicon), and serverless environments. `nice-grpc` is pure TypeScript, ships zero native code, and exposes an ergonomic `AsyncIterator` interface:
+
+```typescript
+// ponytail: native async iterator — no wrapper class needed
+for await (const update of stream) {
+  slotQueue.push(update.slot);
+}
+```
+
+### 4.2 Why `@solana/web3.js` v1.x, not v2.0?
+
+`jito-ts` is built entirely on v1.x types (`Keypair`, `VersionedTransaction`, `Transaction`). Upgrading to v2.0 would introduce severe type conflicts requiring bridging code that violates the YAGNI principle.
+
+### 4.3 Processed vs. Confirmed — what does the latency delta mean?
+
+- **Processed → Confirmed** delta measures the time for **supermajority vote propagation** (typically 400–800ms on devnet).
+- This delta is critical for blockhash freshness monitoring: if `Confirmed` is too slow, the blockhash used for signing may expire before the transaction lands, causing `EXPIRED_BLOCKHASH`.
+- We use `confirmed` level (not `finalized`) for blockhash retrieval because `finalized` adds an extra ~31 slots (~12s) of unnecessary latency with no benefit for transaction signing safety.
+
+### 4.4 Why not `finalized` for blockhash fetch?
+
+`finalized` blockhash is already ~31 slots old by the time it's retrieved. Solana's `lastValidBlockHeight` window is only 150 blocks. Fetching at `finalized` consumes ~21% of the validity window before the transaction is even signed, dramatically increasing `EXPIRED_BLOCKHASH` risk under high-load conditions.
+
+### 4.5 Impact of Jito leader skip slots
+
+When a Jito leader skips its assigned slots, bundles submitted in that window land in a standard validator block **without MEV ordering guarantees**. Our Leader Tracker monitors this by maintaining the leader schedule cache and rechecking the slot gap before every submission — if the target slot is already past, it defers to the next Jito leader window rather than submitting into a non-Jito block.
+
+---
+
+## 5. Private Key Security & Physical Isolation
 
 ```
-+-----------------------------------------------------------+
-|                      Network Monitor                      |
-|  (nice-grpc Geyser stream subscription & slot tracking)   |
-+-----------------------------------------------------------+
-                              | (Slot Stream Broadcast)
-                              v
-+-----------------------------------------------------------+
-|                    Jito Bundle Client                     |
-| (Searcher engine, slot gap validation, dynamic tipping)   |
-+-----------------------------------------------------------+
-                              | (On-chain Submission)
-                              v
-+-----------------------------------------------------------+
-|                    Transaction Tracker                    |
-| (Geyser signature subscription for Submitted->Finalized)  |
-+-----------------------------------------------------------+
-                              | (Exception Capture & Handover)
-                              v
-+-----------------------------------------------------------+
-|                 AI Self-healing Agent                     |
-|  (Reactive failure evaluation via Gemini 2.5 & E2E Tools) |
-+-----------------------------------------------------------+
+┌─────────────────────────────────────────────────────────────┐
+│             Node.js Process (Local, Trusted)                │
+│                                                             │
+│  PAYER_PRIVATE_KEY (env var, never serialized)              │
+│         │                                                   │
+│         ▼                                                   │
+│  Keypair.fromSecretKey(bs58.decode(key))                    │
+│         │                                                   │
+│         ▼                                                   │
+│  transaction.sign([payer])  ←── signing happens HERE        │
+│         │                                                   │
+│         ▼                                                   │
+│  sendBundle(signedTxBytes)  ──►  Jito Block Engine          │
+│                                                             │
+│  AI Agent Tool params: { bundleId, tipLamports }            │
+│  ✗ NO private key   ✗ NO raw signature   ✗ NO mnemonic      │
+└─────────────────────────────────────────────────────────────┘
 ```
 
-1. **Network Monitor**:
-   - Establishes connection to Yellowstone gRPC / Geyser services using `nice-grpc`.
-   - Subscribes to real-time Slot and Leader Schedule updates, implementing an exponential backoff auto-reconnection mechanism.
-   - Utilizes an in-memory Bounded LIFO Queue (capped at 1,000 slots) to decouple consumer and producer processing speeds, eliminating the risk of connection drops caused by slow consumer accumulation.
-2. **Jito Bundle Client**:
-   - Manages communication with the Jito Testnet/Mainnet Block Engine.
-   - Evaluates submission windows: opens the submission window only when the gap between the current slot and the next Jito Leader slot is `< 2`.
-   - Fetches historical Jito tip percentile statistics to calculate dynamic tips, and load-balances across 8 official tip accounts to avoid account write-lock contention.
-3. **Transaction Tracker**:
-   - Subscribes to Geyser transaction signatures to track transaction confirmation status and measure microsecond-level latencies across four stages: `Submitted -> Processed -> Confirmed -> Finalized`.
-   - Captures on-chain execution errors and categorizes exceptions into four classes: `EXPIRED_BLOCKHASH`, `FEE_TOO_LOW`, `COMPUTE_EXCEEDED`, and `BUNDLE_FAILURE`.
-4. **AI Self-healing Agent**:
-   - Reactive error trigger. It takes over the error context only when regular transaction retries fail or encounter specific system-level errors.
-   - Invokes 4 predefined Tools, prints a clear chain of thought (Reasoning) to the console, and makes autonomous recovery decisions.
+The AI Agent acts as a pure **logical decision engine**: it receives desensitized context (error codes, slot numbers, tip percentiles) and returns logical commands (`retry_bundle`). All cryptographic operations happen exclusively inside the Node.js process, guaranteeing production-grade private key isolation.
 
 ---
 
-## 2. Transaction Lifecycle Data Flow
+## 6. Technology Stack Summary
 
-The data flow for transaction submission and tracking is as follows:
-
-1. **Submission Evaluation**: The Network Monitor receives a new slot update. The Jito Client performs an O(1) in-memory comparison to open the submission window.
-2. **Bundle Assembly & Tipping**: The client queries historical tip percentiles, randomly selects one of the 8 Jito tip accounts, appends the tip transfer instruction to the bundle, and submits the bundle to the Block Engine.
-3. **Latency & Lifecycle Tracking**:
-   - **Submitted**: The timestamp when the locally signed transaction is dispatched to the Block Engine.
-   - **Processed**: The timestamp when the Geyser signature subscription first detects the transaction packed in a block.
-   - **Confirmed**: The timestamp when supermajority (66.6%+) voting nodes approve the block.
-   - **Finalized**: The timestamp when the block achieves irreversible finalized status.
-4. **Self-Healing Loop**:
-   - If an `EXPIRED_BLOCKHASH` error is captured, the main program transfers the error context and transaction details to the AI Agent.
-   - The AI agent calls `classify_failure` to confirm the error category; calls `get_slot_info` to inspect the Jito Leader window; calls `get_tip_data` to fetch updated tip percentiles.
-   - The AI agent triggers `retry_bundle`, instructing the main thread to fetch a fresh `confirmed` level blockhash, re-sign the transaction locally with the new tip, and submit the bundle, concluding the interaction with a new Bundle ID.
-
----
-
-## 3. Private Key Security & Physical Isolation Design
-
-To prevent private key leakage during interactions with external AI servers, the system implements a strict **Private Key Isolation** architecture:
-
-1. **AI Decoupled Interface**:
-   - The parameters for the 4 Tools (`get_tip_data`, `get_slot_info`, `classify_failure`, `retry_bundle`) are completely stateless and desensitized. The AI Agent never receives private keys, mnemonic phrases, or raw transaction signatures.
-2. **Local Co-signing**:
-   - The private key (`PAYER_PRIVATE_KEY`) resides exclusively in the local Node.js environment variables (`.env`) and memory.
-   - When the AI agent decides to re-submit and calls `retry_bundle(originalBundleId, newTipLamports)`, it acts solely as an "external brain" sending a logical retry command.
-   - The actual reconstruction of the transaction, retrieval of the latest confirmed blockhash, and transaction signing are performed locally by the Node.js process inside the Tool handler.
-   - Only the fully signed transaction payload is dispatched to the network, guaranteeing production-grade private key isolation.
+| Library | Version | Purpose |
+|---|---|---|
+| `@solana/web3.js` | `^1.98.4` | Solana chain interaction, transaction building |
+| `jito-ts` | `^4.2.1` | Jito bundle packaging, tip accounts |
+| `nice-grpc` | `^2.1.16` | Yellowstone gRPC stream client |
+| `@grpc/grpc-js` | `^1.14.4` | gRPC transport engine |
+| `@google/genai` | `^2.9.0` | Gemini 2.5 AI Agent + Tool Calling |
+| `protobufjs` | `^8.6.4` | Geyser binary data parsing |
+| `bs58` | `^6.0.0` | Base58 key encoding |
+| `dotenv` | `^17.4.2` | Secure environment variable loading |

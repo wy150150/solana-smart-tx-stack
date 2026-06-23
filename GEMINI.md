@@ -55,7 +55,7 @@
 Conventions not yet established. Will populate as patterns emerge during development.
 <!-- GSD:conventions-end -->
 
-<!-- GSD:architecture-start source:ARCHITECTURE.md -->
+<!-- GSD:architecture-start source:ARCHITECTURE_CN.md -->
 ## Architecture
 
 Architecture not yet mapped. Follow existing patterns found in the codebase.
