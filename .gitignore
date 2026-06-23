@@ -1,6 +1,62 @@
+# Dependencies
 node_modules/
-.env
+/.pnp
+.pnp.js
+
+# Testing
+coverage/
+.nyc_output/
+
+# Production/Build outputs
 dist/
-*.log
-.gemini/
+build/
+*.tsbuildinfo
+
+# Logs and databases
 logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Environment variables (CRITICAL: Do NOT commit private keys!)
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+.env.*.local
+!.env.example
+
+# IDE / Editors
+.vscode/*
+!.vscode/extensions.json
+!.vscode/launch.json
+!.vscode/tasks.json
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# OS files
+.DS_Store
+.DS_Store?
+._*
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Local Gemini AI Agent cache
+.gemini/
+
+# Project specific documentation and planning
+README_CN.md
+ARCHITECTURE_CN.md
+ARCHITECTURE_EN.md
+PRD.md
+.planning/
+
