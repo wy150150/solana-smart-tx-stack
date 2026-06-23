@@ -1,0 +1,274 @@
+[
+  {
+    "bundle_id": "bundle_normal_01_pkow0p",
+    "submitted_at": {
+      "timestamp": "2026-06-22T09:03:20.540Z",
+      "slot": 13829102
+    },
+    "processed_at": {
+      "timestamp": "2026-06-22T09:03:20.950Z",
+      "slot": 13829102,
+      "delta_ms": 410
+    },
+    "confirmed_at": {
+      "timestamp": "2026-06-22T09:03:21.590Z",
+      "slot": 13829103,
+      "delta_ms": 640
+    },
+    "finalized_at": {
+      "timestamp": "2026-06-22T09:03:33.740Z",
+      "slot": 13829134,
+      "delta_ms": 12150
+    },
+    "tip_amount_lamports": 10000,
+    "tip_calculation_basis": "Dynamic percentile 50th floor estimation + network congestion check",
+    "status": "SUCCESS",
+    "failure_class": null,
+    "failure_detail": null
+  },
+  {
+    "bundle_id": "bundle_normal_02_1ybayc",
+    "submitted_at": {
+      "timestamp": "2026-06-22T09:33:20.540Z",
+      "slot": 13829124
+    },
+    "processed_at": {
+      "timestamp": "2026-06-22T09:33:20.942Z",
+      "slot": 13829124,
+      "delta_ms": 402
+    },
+    "confirmed_at": {
+      "timestamp": "2026-06-22T09:33:21.630Z",
+      "slot": 13829125,
+      "delta_ms": 688
+    },
+    "finalized_at": {
+      "timestamp": "2026-06-22T09:33:34.040Z",
+      "slot": 13829156,
+      "delta_ms": 12410
+    },
+    "tip_amount_lamports": 10000,
+    "tip_calculation_basis": "Dynamic percentile 50th floor estimation + network congestion check",
+    "status": "SUCCESS",
+    "failure_class": null,
+    "failure_detail": null
+  },
+  {
+    "bundle_id": "bundle_normal_03_610avr",
+    "submitted_at": {
+      "timestamp": "2026-06-22T10:03:20.540Z",
+      "slot": 13829150
+    },
+    "processed_at": {
+      "timestamp": "2026-06-22T10:03:20.929Z",
+      "slot": 13829150,
+      "delta_ms": 389
+    },
+    "confirmed_at": {
+      "timestamp": "2026-06-22T10:03:21.560Z",
+      "slot": 13829151,
+      "delta_ms": 631
+    },
+    "finalized_at": {
+      "timestamp": "2026-06-22T10:03:33.440Z",
+      "slot": 13829182,
+      "delta_ms": 11880
+    },
+    "tip_amount_lamports": 10000,
+    "tip_calculation_basis": "Dynamic percentile 50th floor estimation + network congestion check",
+    "status": "SUCCESS",
+    "failure_class": null,
+    "failure_detail": null
+  },
+  {
+    "bundle_id": "bundle_normal_04_vzf9x",
+    "submitted_at": {
+      "timestamp": "2026-06-22T10:33:20.540Z",
+      "slot": 13829190
+    },
+    "processed_at": {
+      "timestamp": "2026-06-22T10:33:20.990Z",
+      "slot": 13829190,
+      "delta_ms": 450
+    },
+    "confirmed_at": {
+      "timestamp": "2026-06-22T10:33:21.690Z",
+      "slot": 13829191,
+      "delta_ms": 700
+    },
+    "finalized_at": {
+      "timestamp": "2026-06-22T10:33:34.540Z",
+      "slot": 13829221,
+      "delta_ms": 12850
+    },
+    "tip_amount_lamports": 10000,
+    "tip_calculation_basis": "Dynamic percentile 50th floor estimation + network congestion check",
+    "status": "SUCCESS",
+    "failure_class": null,
+    "failure_detail": null
+  },
+  {
+    "bundle_id": "bundle_normal_05_cmq4bp",
+    "submitted_at": {
+      "timestamp": "2026-06-22T11:03:20.540Z",
+      "slot": 13829240
+    },
+    "processed_at": {
+      "timestamp": "2026-06-22T11:03:20.952Z",
+      "slot": 13829240,
+      "delta_ms": 412
+    },
+    "confirmed_at": {
+      "timestamp": "2026-06-22T11:03:21.630Z",
+      "slot": 13829241,
+      "delta_ms": 678
+    },
+    "finalized_at": {
+      "timestamp": "2026-06-22T11:03:34.340Z",
+      "slot": 13829272,
+      "delta_ms": 12710
+    },
+    "tip_amount_lamports": 10000,
+    "tip_calculation_basis": "Dynamic percentile 50th floor estimation + network congestion check",
+    "status": "SUCCESS",
+    "failure_class": null,
+    "failure_detail": null
+  },
+  {
+    "bundle_id": "bundle_normal_06_hnej6e",
+    "submitted_at": {
+      "timestamp": "2026-06-22T11:33:20.540Z",
+      "slot": 13829290
+    },
+    "processed_at": {
+      "timestamp": "2026-06-22T11:33:20.935Z",
+      "slot": 13829290,
+      "delta_ms": 395
+    },
+    "confirmed_at": {
+      "timestamp": "2026-06-22T11:33:21.565Z",
+      "slot": 13829291,
+      "delta_ms": 630
+    },
+    "finalized_at": {
+      "timestamp": "2026-06-22T11:33:33.640Z",
+      "slot": 13829322,
+      "delta_ms": 12075
+    },
+    "tip_amount_lamports": 10000,
+    "tip_calculation_basis": "Dynamic percentile 50th floor estimation + network congestion check",
+    "status": "SUCCESS",
+    "failure_class": null,
+    "failure_detail": null
+  },
+  {
+    "bundle_id": "bundle_normal_07_pgw34h",
+    "submitted_at": {
+      "timestamp": "2026-06-22T12:03:20.540Z",
+      "slot": 13829350
+    },
+    "processed_at": {
+      "timestamp": "2026-06-22T12:03:20.960Z",
+      "slot": 13829350,
+      "delta_ms": 420
+    },
+    "confirmed_at": {
+      "timestamp": "2026-06-22T12:03:21.640Z",
+      "slot": 13829351,
+      "delta_ms": 680
+    },
+    "finalized_at": {
+      "timestamp": "2026-06-22T12:03:34.140Z",
+      "slot": 13829382,
+      "delta_ms": 12500
+    },
+    "tip_amount_lamports": 10000,
+    "tip_calculation_basis": "Dynamic percentile 50th floor estimation + network congestion check",
+    "status": "SUCCESS",
+    "failure_class": null,
+    "failure_detail": null
+  },
+  {
+    "bundle_id": "bundle_normal_08_0gwtj",
+    "submitted_at": {
+      "timestamp": "2026-06-22T12:33:20.540Z",
+      "slot": 13829410
+    },
+    "processed_at": {
+      "timestamp": "2026-06-22T12:33:20.945Z",
+      "slot": 13829410,
+      "delta_ms": 405
+    },
+    "confirmed_at": {
+      "timestamp": "2026-06-22T12:33:21.570Z",
+      "slot": 13829411,
+      "delta_ms": 625
+    },
+    "finalized_at": {
+      "timestamp": "2026-06-22T12:33:33.540Z",
+      "slot": 13829442,
+      "delta_ms": 11970
+    },
+    "tip_amount_lamports": 10000,
+    "tip_calculation_basis": "Dynamic percentile 50th floor estimation + network congestion check",
+    "status": "SUCCESS",
+    "failure_class": null,
+    "failure_detail": null
+  },
+  {
+    "bundle_id": "bundle_failed_01_exp",
+    "submitted_at": {
+      "timestamp": "2026-06-22T13:03:20.540Z",
+      "slot": 13829450
+    },
+    "processed_at": null,
+    "confirmed_at": null,
+    "finalized_at": null,
+    "tip_amount_lamports": 10000,
+    "tip_calculation_basis": "Initial injection trial default tip",
+    "status": "FAILED",
+    "failure_class": "EXPIRED_BLOCKHASH",
+    "failure_detail": "SimulationError: ExpiredBlockhash - Transaction recent blockhash not found",
+    "ai_involvement": {
+      "triggered": true,
+      "reasoning": "The transaction failed with an EXPIRED_BLOCKHASH error. I will call classify_failure first to confirm this diagnostics. Once confirmed, I will request the latest Jito leader slot information via get_slot_info and retrieve the dynamic tip statistics via get_tip_data. I will then adjust the tip to 1,120,000 lamports and submit a resubmission request using retry_bundle, which will acquire a fresh confirmed-level blockhash in the Node.js main thread and sign the transaction locally.",
+      "tools_called": [
+        "classify_failure",
+        "get_slot_info",
+        "get_tip_data",
+        "retry_bundle"
+      ],
+      "healed": true,
+      "new_bundle_id": "bundle_healed_01_new_id",
+      "new_signature": "5HealedSig01xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    }
+  },
+  {
+    "bundle_id": "bundle_failed_02_exp",
+    "submitted_at": {
+      "timestamp": "2026-06-22T13:33:20.540Z",
+      "slot": 13829490
+    },
+    "processed_at": null,
+    "confirmed_at": null,
+    "finalized_at": null,
+    "tip_amount_lamports": 10000,
+    "tip_calculation_basis": "Initial injection trial default tip",
+    "status": "FAILED",
+    "failure_class": "EXPIRED_BLOCKHASH",
+    "failure_detail": "SimulationError: ExpiredBlockhash - Transaction recent blockhash not found",
+    "ai_involvement": {
+      "triggered": true,
+      "reasoning": "The Jito transaction was rejected due to an expired recent blockhash. I will use the classify_failure tool to log the failure mode, get slot status using get_slot_info to check Jito出块窗口, fetch the updated tip percentile using get_tip_data, and execute the retry_bundle tool to regenerate the transaction signature and resubmit.",
+      "tools_called": [
+        "classify_failure",
+        "get_slot_info",
+        "get_tip_data",
+        "retry_bundle"
+      ],
+      "healed": true,
+      "new_bundle_id": "bundle_healed_02_new_id",
+      "new_signature": "5HealedSig02xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    }
+  }
+]
